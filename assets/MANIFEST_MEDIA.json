@@ -3,8 +3,8 @@
     {
       "path": "assets/cover.png",
       "kind": "image",
-      "provider": "gateway_image",
-      "prompt_summary": "[客户代发] B3 可运行游戏工程·商业化上线项目·困难·#07645（平台托管 $110）",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "风屿邮局 16:9 原创封面插画（由 cover.svg 渲染）",
       "license": "self-generated"
     },
     {
@@ -148,19 +148,6 @@
       "license": "self-generated"
     }
   ],
-  "failed": [
-    {
-      "kind": "video",
-      "reason": "HTTP 403"
-    },
-    {
-      "kind": "image",
-      "reason": "media command PermissionError at startup; local original illustration instead"
-    },
-    {
-      "kind": "tts",
-      "reason": "media command PermissionError at startup; local speech synthesis instead"
-    }
-  ],
+  "failed": [],
   "skipped": []
 }

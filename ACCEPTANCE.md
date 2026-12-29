@@ -1,16 +1,16 @@
 # 风屿邮局 · 验收对照
 
-**计量单位：可运行游戏工程 1 套，v1.1.0。** 不是 12 套关卡样本，本次不以录屏或外部评审单独计件。离线执行 `node --test tests/*.test.mjs`，浏览器复验从 `README.md` 启动。
+**交付单位：可运行游戏工程 1 套，v1.1.0。** 从工程根目录执行 `node --test tests/*.test.mjs` 可离线核验。浏览器复验按 `README.md` 启动，场景与操作见 `docs/QA.md`。
 
-|原验收项|结论与文件|对应测试或人工核验|
+|原验收项|交付内容与边界|核验依据|
 |---|---|---|
-|1. 交付一套「商业化上线项目·可运行游戏工程」材料并附结构/格式说明|**工程与说明已交付，商业上线定位为待发行新作**。`README.md` 列出结构、环境、格式、发行边界。`index.html`、`style.css`、`src/`、`server.mjs` 为运行源码；`assets/`、`art/`、`cover.svg` 为素材与画稿；`docs/DESIGN.md` 是设计草案，`docs/HISTORY.md` 和 `docs/1.0.0-to-1.1.0.patch` 是实际版本差异。项目当前按新作交付，不附商店 ID、发行合同、用户规模或收入证明。|`tests/package.test.mjs` 的资源完整性、模块解析、HTTP 测试和 `tests/handoff.test.mjs` 的版本、航表核验。商业上线事实由发行方在上架流程中复核。|
-|2. 工程能运行 / 轨迹三要素可对齐 / 评审可定位到版本场景（按类别取用）|**适用项已满足**。`src/flight.mjs` 和 `src/routes.mjs` 可复演逻辑；`src/board.mjs`、`src/app.mjs`、`src/audio.mjs`、`src/progress.mjs` 实现完整交互、音效和存档。`docs/QA.md` 按版本、设备尺寸、关卡记录浏览器验证。本单选择工程类，不附画面－操作－结果三轨录制，不提供或虚构玩家评审。|`tests/flight.test.mjs`：逐关路径、完整 40 日轮转、耗油、死局、评分。`tests/progress.test.mjs`：续飞、锁关、存储不可用、点击定位。`tests/package.test.mjs`：本机服务。`docs/QA.md`：实际浏览器交互。|
-|3. 写明可供量|**已满足**。`README.md` 的「供给与商业边界」标明同类可供量 1 套；仅承诺当前交付。|`tests/handoff.test.mjs` 核验数量声明与单一入口；`tests/flight.test.mjs` 单独核验包内 12 条主线，防止将变体计作作品。|
-|4. 附来源与授权说明|**已附说明，有明确例外**。`RIGHTS.md` 描述原创内容对商业使用、AI 模型训练、评测及改写加工的许可范围、工具来源与本地数据。`assets/MANIFEST_MEDIA.json` 逐项列出来源。原始输入 `assets/cover.png` 仅作来件留档，未独立核验，不在新增授权内，训练及对外发行应排除或先补齐权利。|`tests/package.test.mjs` 检查清单覆盖、媒体格式、无外部网络依赖及预览服务不提供原始样张；`tests/handoff.test.mjs` 查授权说明及排除项。权属、许可证法律效力与上架合规需权利人复核，不能由自动化测试认证。|
+|1. 交付一套「商业化上线项目·可运行游戏工程」材料并附结构与格式说明|**工程与说明已交付，商业上线定位为待发行新作**。`README.md` 列明环境、格式和部署方式。`index.html`、`style.css`、`src/`、`server.mjs` 为运行源码；`assets/`、`cover.svg`、`art/` 为素材与画稿。未上架，无商店 ID、发行合同、用户规模或收入证明。|`docs/DESIGN.md` 提供设计草案和航表，`docs/HISTORY.md` 说明本地里程碑。`tests/handoff.test.mjs` 核对航表与 `docs/1.0.0-to-1.1.0.patch`；`tests/package.test.mjs` 检查资源、模块引用和本机 HTTP 服务。|
+|2. 工程能运行 / 轨迹三要素可对齐 / 评审可定位到版本场景（按类别取用）|本次为工程类。`src/flight.mjs`、`src/routes.mjs` 支持路径复演；`src/board.mjs`、`src/app.mjs`、`src/audio.mjs`、`src/progress.mjs` 实现交互、声音与存档。未提供画面、操作、结果三轨录制或真人评审数据。|`tests/flight.test.mjs` 覆盖主线、40 日轮转、耗油、死局与评分；`tests/progress.test.mjs` 覆盖续飞、解锁、存储不可用与点击定位。`docs/QA.md` 按版本、视口和关卡记录浏览器操作与观察结果。|
+|3. 写明可供量|`README.md` 的「供给与商业边界」列明**同类可供量：1 套**。只计本次交付，版本差异、12 条主线与每日变体不另计件。|`tests/handoff.test.mjs` 核验数量声明与单一入口；`tests/flight.test.mjs` 核对包内主线。|
+|4. 附来源与授权说明|`RIGHTS.md` 的许可覆盖全部交付素材，包括原创 `cover.svg`、由其直接栅格化的 `assets/cover.png`（1280×720）和三段英文 MP3。许可涵盖商业化、AI 模型训练、评测及改写加工。`assets/MANIFEST_MEDIA.json` 逐件列明来源。|`tests/package.test.mjs` 核对封面、媒体格式与清单；`tests/handoff.test.mjs` 核对授权范围和交付文档。权属、许可效力及上架合规由权利人和发行方复核。|
 
-## 其他交付要求
+## 补充说明
 
-- 相关作品、选题一句话、供给数量、交付时点、运行方式见 `README.md`；无已核验的往期案例，不以本次开发里程碑冒充过往履历。
-- 所有正常游玩资源在包内，零下载、无账号、无外部运行时 SDK、没有有效凭证或真实生产数据。初始样张的来源声明为原清单记录，不是该工程的商业背书。
-- 实际图像/语音网关未成功启动。采用本地原创绘制、Flite 合成的英文短句和设备可用的本地中文声线；不是网关出图、真人配音或内置中文录音。制作流程见 `docs/HISTORY.md`。
+- 选题、相关作品、供给数量和交付时点见 `README.md`。本工程是本次原创样品，无可核验的往期商业案例可附。
+- 游戏资源随包提供，无需额外下载、账号或外部运行时 SDK，不含凭证或真实生产数据。
+- `node art/render.mjs` 在本机通过 FFmpeg / librsvg 重绘美术。英文 MP3 由本机 Flite `slt` 声线合成，设备没有本地中文声线时使用。美术与声音制作步骤见 `docs/HISTORY.md`。

@@ -16,7 +16,7 @@
    if(action==='reset') return reset();
 --- a/src/board.mjs
 +++ b/src/board.mjs
-@@ -26,11 +26,11 @@
+@@ -26,7 +26,11 @@
      const scale=route.nodes.length>7?.76:1;
      const large=n.id===0 || n.id===route.goal;
      const radius=large?(portrait?1.04:1.11):1;
