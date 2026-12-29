@@ -1,0 +1,166 @@
+{
+  "assets": [
+    {
+      "path": "assets/cover.png",
+      "kind": "image",
+      "provider": "gateway_image",
+      "prompt_summary": "[客户代发] B3 可运行游戏工程·商业化上线项目·困难·#07645（平台托管 $110）",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/sky.webp",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "日光、云海、远岛与飞鸟",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/mark.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "风屿邮局手绘中文标题",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/stamp.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "灯塔纪念邮票",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/pilot.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "护目镜柯基飞行员",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/plane.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "飞行员与红色单翼邮机",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/letter.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "爱心蜡封金信件",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/seal.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "星形纪念章",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/sails.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "四片木质风车翼",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/port.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "起点风向旗跑道",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/home.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "红瓦信屋岛",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/inn.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "双屋旅店岛",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/mill.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "风车岛",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/station.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "加油小屋岛",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/tower.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "投递终点灯塔岛",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/garden.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "林中油泵岛",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/grove.png",
+      "kind": "image",
+      "provider": "original_art_mjs_librsvg",
+      "prompt_summary": "杉树林岛",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/arrive.mp3",
+      "kind": "audio",
+      "provider": "local_flite_slt_ffmpeg",
+      "prompt_summary": "Special delivery!",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/ready.mp3",
+      "kind": "audio",
+      "provider": "local_flite_slt_ffmpeg",
+      "prompt_summary": "Next stop, the lighthouse!",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/takeoff.mp3",
+      "kind": "audio",
+      "provider": "local_flite_slt_ffmpeg",
+      "prompt_summary": "Air mail, ready for takeoff!",
+      "license": "self-generated"
+    },
+    {
+      "path": "cover.svg",
+      "kind": "image",
+      "provider": "original_art_mjs",
+      "prompt_summary": "无字 16:9 飞越风屿插画",
+      "license": "self-generated"
+    }
+  ],
+  "failed": [
+    {
+      "kind": "video",
+      "reason": "HTTP 403"
+    },
+    {
+      "kind": "image",
+      "reason": "media command PermissionError at startup; local original illustration instead"
+    },
+    {
+      "kind": "tts",
+      "reason": "media command PermissionError at startup; local speech synthesis instead"
+    }
+  ],
+  "skipped": []
+}
