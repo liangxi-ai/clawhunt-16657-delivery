@@ -26,7 +26,7 @@ test('清单逐项溯源：资源齐全、格式正确、运行时岛屿覆盖',
     assert.equal(item.license,'self-generated');
     const audio=item.path.endsWith('.mp3');
     assert.equal(item.kind,audio?'audio':'image');
-    const provider=audio?'local_flite_slt_ffmpeg':item.path==='cover.svg'?'original_art_mjs':'original_art_mjs_librsvg';
+    const provider=audio?'local_voice':item.path==='assets/cloud.png'?'gateway_image':item.path==='cover.svg'?'original_art_mjs':'original_art_mjs_librsvg';
     assert.equal(item.provider,provider,item.path);
     const data=await read(item.path);
     assert.ok(data.length>2500);
@@ -43,6 +43,31 @@ test('清单逐项溯源：资源齐全、格式正确、运行时岛屿覆盖',
       assert.doesNotMatch(data.toString(),/<text|<script|<image/);
     }
   }
+});
+
+test('五条中文台词与成品一一对应，整段 MPEG-2 Layer III 音频帧完整且各不相同',async()=>{
+  const lines={takeoff:'风屿邮机准备完毕，出发啦！',mail:'叮咚，收到一封金信封！',seal:'太棒了，拿到星章啦！',ready:'信件收齐啦，全速飞往灯塔！',arrive:'投递成功，完美送达！'};
+  const tracks=manifest.assets.filter(item=>item.kind==='audio');
+  assert.equal(tracks.length,5);
+  const clips=[];
+  for(const [id,line] of Object.entries(lines)) {
+    const item=tracks.find(item=>item.path===`assets/${id}.mp3`);
+    assert.equal(item?.prompt_summary,line);
+    const bytes=await read(item.path);
+    const start=10+bytes.subarray(6,10).reduce((size,b)=>size*128+b,0);
+    // 128 kbps at 24 kHz, 576 samples per mono frame; no padding.
+    const frameSize=384;
+    assert.equal((bytes.length-start)%frameSize,0);
+    assert.ok((bytes.length-start)/frameSize>=75);
+    for(let i=start;i<bytes.length;i+=frameSize) {
+      assert.equal(bytes.readUInt16BE(i),0xfff3);
+      assert.equal(bytes[i+2]&0xfe,0xc4);
+      assert.equal(bytes[i+3]>>6,3);
+    }
+    assert.ok(clips.every(clip=>!clip.equals(bytes.subarray(start))));
+    clips.push(bytes.subarray(start));
+  }
+  assert.doesNotMatch((await read('src/audio.mjs')).toString(),/speechSynthesis|SpeechSynthesisUtterance/);
 });
 
 test('无字封面：游戏矢量原稿、清单与 1280×720 PNG 一致',async()=>{

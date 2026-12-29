@@ -21,14 +21,23 @@ function say(message) {
   $('advice').classList.remove('pop');
   requestAnimationFrame(()=>$('advice').classList.add('pop'));
 }
+function counter(id,value,total) {
+  const el=$(id), changed=el.dataset.value!==undefined && el.dataset.value!==String(value);
+  el.dataset.value=value;
+  el.innerHTML=total===undefined?String(value):`${value}<b>/ ${total}</b>`;
+  if(changed && !board.reduced) {
+    el.animate([{transform:'scale(.91)'},{transform:'translateY(-2px) scale(1.2)',offset:.36},
+      {transform:'scale(.97)',offset:.75},{transform:'none'}],{duration:360,easing:'ease-out'});
+  }
+}
 function refresh() {
   const s=current();
   $('stage').textContent=stageLabel(save.route);
   $('name').textContent=route.name;
-  $('fuel').textContent=s.fuel;
+  counter('fuel',s.fuel);
   $('fuel').classList.toggle('low',s.fuel<=1);
-  $('mail').innerHTML=`${letters(route,s)}<b>/ ${route.mail.length}</b>`;
-  $('moves').innerHTML=`${s.moves}<b>/ ${route.par}</b>`;
+  counter('mail',letters(route,s),route.mail.length);
+  counter('moves',s.moves,route.par);
   $('undo').disabled=history.length<2;
   save.path=won(route,s)?[]:history.slice(1).map(m=>m.at);
   $('storage').hidden=store(save);
@@ -46,6 +55,7 @@ function refresh() {
   board.resize();
 }
 function begin(id,path=[]) {
+  sound.silence();
   save.route=id;
   if(id<0 && dailyKey()!==save.daily.day) save.daily={day:dailyKey(),stars:0};
   route=id<0?daily(save.daily.day):routes[id];
@@ -67,25 +77,26 @@ function travel(id) {
   }
   if(!before.moves) sound.voice('takeoff');
   sound.play('fly');
-  board.move(next,()=>{
+  const {cost}=passage(route,before,id).edge;
+  if(cost!==1) sound.play(cost===0?'wind':'storm');
+  board.move(next,rewards=>{
     history.push(next);
-    const landed=route.nodes[id];
-    const fresh=!visited(before,id);
-    const collected=landed.mail && fresh;
+    sound.play('land');
+    const count=letters(route,next);
+    for(const reward of rewards) sound.play(reward,count);
     const finished=won(route,next);
     if(finished) award(save,rating(route,next));
     if(!finished && !blocked(route,next)) {
-      if(ready(route,next)) {
-        say(headline());
-        if(!ready(route,before)) sound.voice('ready');
-      } else if(collected) say(`收到第 ${letters(route,next)} 封信！还差 ${route.mail.length-letters(route,next)} 封。`);
-      else if(fresh && landed.fuel) say('补充 2 格燃油，继续飞吧！');
-      else if(fresh && landed.bonus) say('星章到手！记得收齐信件。');
+      if(rewards.includes('seal')) sound.voice('seal');
+      if(rewards.includes('mail')) sound.voice(ready(route,next)?'ready':'mail');
+      if(ready(route,next)) say(headline());
+      else if(rewards.includes('mail')) say(`收到第 ${count} 封信！还差 ${route.mail.length-count} 封。`);
+      else if(rewards.includes('fuel')) say('补充 2 格燃油，继续飞吧！');
+      else if(rewards.includes('seal')) say('星章到手！记得收齐信件。');
       else say('点亮的航线可以飞，注意剩余燃油。');
     }
     refresh();
     if(finished || blocked(route,next)) results(finished);
-    else sound.play(collected || fresh && (landed.fuel || landed.bonus)?'mail':'land',letters(route,next));
   });
 }
 function undo() {
@@ -113,11 +124,13 @@ function updateSound() {
 }
 function closeDialog() {
   mode='';modal.close();board.paused=false;
+  sound.setPaused(document.hidden);
 }
 const btn=(key,text,cls='sun')=>`<button data-action="${key}" class="${cls}">${text}</button>`;
 function dialog(type,title,body,dismiss=true) {
   mode=type;
   board.paused=type!=='win';
+  sound.setPaused(document.hidden || type==='pause');
   modal.classList.toggle('wide',type==='select');
   const close=dismiss?`<button class="round close" data-action="close" aria-label="关闭">${icon('close')}</button>`:'';
   modal.innerHTML=`${close}<h2 id="dialog-title">${title}</h2>${body}`;
@@ -125,27 +138,56 @@ function dialog(type,title,body,dismiss=true) {
   modal.scrollTop=0;
   modal.querySelector('.sun:not(:disabled)')?.focus({preventScroll:true});
 }
+function celebrate() {
+  if(board.reduced) return;
+  const burst=modal.querySelector('.confetti');
+  const colors=['#e65235','#ffc243','#229c9b','#53aeda','#ff9e27'];
+  const range=modal.clientWidth*.48;
+  for(let i=0;i<42;i++) {
+    const bit=document.createElement('i');
+    bit.style.color=colors[i%colors.length];
+    burst.append(bit);
+    const dx=(i%2?1:-1)*range*(.25+Math.random()*.75);
+    const dy=-40-Math.random()*96;
+    const spin=(i%2?1:-1)*(200+Math.random()*450);
+    bit.animate([
+      {transform:'translate(0,0) scale(.3)',opacity:0},
+      {opacity:1,offset:.09},
+      {transform:`translate(${dx*.78}px,${dy}px) rotate(${spin*.55}deg)`,offset:.36,easing:'ease-in'},
+      {transform:`translate(${dx}px,180px) rotate(${spin}deg)`,opacity:0}
+    ],{duration:930+Math.random()*510,delay:340+Math.random()*140,easing:'ease-out'}).onfinish=()=>bit.remove();
+  }
+}
 function results(success) {
   const s=current();
   if(!success) {
-    sound.play('error');
+    sound.silence();sound.play('error');
     dialog('loss','暂时无法起飞',`<img class="badge" src="assets/pilot.png" alt=""><p>这里没有可飞的航线了。撤回一步，或重新安排加油顺序。</p>${btn('undo','撤回一步')}${btn('restart','重新飞行','secondary')}${btn('select','选择航线','secondary')}`,false);
     return;
   }
-  sound.play('win');sound.voice('arrive');
   const n=rating(route,s);
+  sound.play('win',n);sound.voice('arrive');
   const last=save.route===routes.length-1;
   const details=[visited(s,route.bonus)?'已带回星章':'错过星章',s.moves<=route.par?'准时抵达':'超出目标航程'];
   dialog('win',last?'十二站全部送达！':save.route===-1?'今日特快送达！':'投递成功！',`
-    <img class="badge" src="assets/stamp.png" alt="灯塔邮票">${stars(n)}
+    <div class="souvenir"><img src="assets/stamp.png" alt="灯塔邮票">
+      <span class="postmark" aria-hidden="true"><small>风屿邮局</small><b>已送达</b>${icon('star')}</span>
+    </div>${stars(n)}<div class="confetti" aria-hidden="true"></div>
     <p>${route.name} · ${s.moves} 段航程 · ${route.mail.length} 封信<br>${details.join('，')}。</p>
     ${last || save.route===-1?btn('select','返回航线册'):btn('next','下一条航线')}
     <div class="row">${btn('restart','再飞一次','secondary')}${last || save.route===-1?'':btn('select','选择航线','secondary')}</div>`,false);
+  celebrate();
 }
 function select() {
   if(save.daily.day!==dailyKey() && save.route!==-1) save.daily={day:dailyKey(),stars:0};
   const count=save.stars.reduce((a,b)=>a+b,0);
-  const cards=routes.map((r,i)=>`<button data-action="${i}" class="${i===save.route?'here':''}" ${unlocked(save,i)?'':'disabled'}><span>${stageLabel(i)}</span>${r.name}${unlocked(save,i)?stars(save.stars[i]):icon('lock')}</button>`).join('');
+  const cards=routes.map((r,i)=>{
+    const available=unlocked(save,i);
+    const picture=r.nodes[r.mail[i%r.mail.length]].art;
+    return `<button data-action="${i}" ${i===save.route?'aria-current="true"':''} ${available?'':'disabled'}>
+      <img src="assets/${picture}.png" alt=""><small>${stageLabel(i)}</small><strong>${r.name}</strong>
+      ${available?stars(save.stars[i]):icon('lock')}</button>`;
+  }).join('');
   dialog('select','航线册',`<p>已获 ${count} / ${routes.length*3} 星 · 投递成功后解锁下一站</p><div class="routes">${cards}</div>${btn('-1',`${icon('map')}每日特快 ${stars(save.daily.day===dailyKey()?save.daily.stars:0)}`,'daily secondary')}${won(route,current()) || blocked(route,current())?btn('results','返回结算','secondary'):''}`,!won(route,current()) && !blocked(route,current()));
 }
 function showHelp() {
@@ -153,7 +195,6 @@ function showHelp() {
   dialog('help','飞行手册',rows.map(([img,text])=>`<div class="goal-row">${['letter','seal'].includes(img)?`<img src="assets/${img}.png" alt="">`:icon(img)}<span>${text}</span></div>`).join('')+`<span class="keys">方向键选岛 · 回车飞行 · Z 撤回 · H 提示<br>R 重飞 · Esc 暂停或返回</span>${btn('close','明白了')}`);
 }
 function pause() {
-  sound.silence();
   dialog('pause','飞行暂停',`<img class="badge" src="assets/plane.png" alt=""><p>${stageLabel(save.route)} · ${route.name}</p>${btn('close','继续飞行')}${btn('reset','重新飞行','secondary')}${btn('select','选择航线','secondary')}`);
 }
 function reset() {
@@ -196,6 +237,10 @@ for(const [id,action] of Object.entries({select,help:showHelp,pause,reset,hint,u
     if(!board.animation && !modal.open) {sound.unlock();action();}
   };
 }
+// Unlock on a gesture even when the first action is keyboard navigation or a tap on sky.
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#sound')) sound.unlock();
+},{once:true,capture:true});
 $('sound').onclick=()=>{save.muted=sound.toggle();updateSound();$('storage').hidden=store(save);};
 canvas.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch') return;
@@ -207,6 +252,7 @@ canvas.addEventListener('pointerleave',()=>board.hover=-1);
 canvas.addEventListener('click',e=>{const id=board.hit(e.clientX,e.clientY);if(id!==-1) travel(id);});
 document.addEventListener('keydown',e=>{
   if(modal.open || board.animation || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  sound.unlock();
   const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]};
   const k=e.key;
   if(Object.hasOwn(keys,k)) {
@@ -231,10 +277,8 @@ document.addEventListener('keydown',e=>{
   else if(k.toLowerCase()==='r') reset();
 });
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden) {
-    sound.silence();
-    if(!modal.open) pause();
-  }
+  if(document.hidden && !modal.open) pause();
+  else sound.setPaused(document.hidden || mode==='pause');
 });
 updateSound();
 begin(save.route,save.path);

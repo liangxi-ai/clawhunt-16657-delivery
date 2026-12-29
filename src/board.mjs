@@ -1,10 +1,11 @@
 import { passage, ready, visited } from './flight.mjs';
+import { atmosphere, beacon, flightTime, landing, pose, sink, twinkle, wake, weather } from './effects.mjs';
 
 const imagePaths={
   port:'assets/port.png', home:'assets/home.png', mill:'assets/mill.png', grove:'assets/grove.png',
   inn:'assets/inn.png', garden:'assets/garden.png', station:'assets/station.png', tower:'assets/tower.png',
   pilot:'assets/pilot.png', sails:'assets/sails.png', plane:'assets/plane.png', letter:'assets/letter.png',
-  seal:'assets/seal.png', stamp:'assets/stamp.png'
+  seal:'assets/seal.png', stamp:'assets/stamp.png', cloud:'assets/cloud.png'
 };
 export async function artwork() {
   return Object.fromEntries(await Promise.all(Object.entries(imagePaths).map(async ([name,path])=>{
@@ -27,7 +28,7 @@ export function layout(route,w,h,top,bottom,portrait) {
     const large=n.id===0 || n.id===route.goal;
     const radius=large?(portrait?1.04:1.11):1;
     const extent=size*radius*scale;
-    const margin=Math.max(extent*.73,extent*.56+18);
+    const margin=Math.max(extent*.79,extent*.56+21);
     const py=Math.max(top+margin,Math.min(bottom-extent*.56,top+span/2+(v-.5)*height));
     const px=Math.max(extent*.51,Math.min(w-extent*.51,w/2+(u-.5)*width));
     return {...n,px,py,size:extent};
@@ -35,7 +36,6 @@ export function layout(route,w,h,top,bottom,portrait) {
 }
 const tau=2*Math.PI;
 const font='"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
-const ease=t=>t*t*(3-2*t);
 function label(ctx,text,x,y,sz,fill,ink='white') {
   ctx.save();
   ctx.font=`bold ${sz}px ${font}`;
@@ -55,35 +55,43 @@ function sprite(ctx,img,x,y,width,angle=0,flip=false) {
 function disc(ctx,x,y,r,color) {
   ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=color;ctx.fill();
 }
-function twinkle(ctx,x,y,size,color) {
-  ctx.beginPath();ctx.moveTo(x,y-size);
-  ctx.quadraticCurveTo(x,y,x+size*.8,y);ctx.quadraticCurveTo(x,y,x,y+size);
-  ctx.quadraticCurveTo(x,y,x-size*.8,y);ctx.quadraticCurveTo(x,y,x,y-size);
-  ctx.fillStyle=color;ctx.fill();
-}
 function chevron(ctx,x,y,angle,r,color) {
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);
   disc(ctx,0,1,r+2,'#3a6d9866');disc(ctx,0,0,r+2,'#fffefa');disc(ctx,0,0,r,color);
   ctx.beginPath();ctx.moveTo(-r*.22,-r*.45);ctx.lineTo(r*.26,0);ctx.lineTo(-r*.22,r*.45);
   ctx.strokeStyle='#fff';ctx.lineWidth=r*.31;ctx.stroke();ctx.restore();
 }
+// Vertical routes in the first archipelago run right through the lower island's mail.
+// Bow the line outward; its halfway point is shared by rendering and pointer input.
+export function marker(e,points) {
+  const a=points[e.from],b=points[e.to];
+  const dx=a.px===b.px?Math.sign(a.px-points[3].px)*a.size*.43:0;
+  return {x:(a.px+b.px)/2+dx,y:(a.py+b.py)/2,dx,r:Math.max(8,Math.min(15,a.size*.072))};
+}
 function airway(c,e,points,state,active,time,reduced) {
   const src=points[e.from],dst=points[e.to];
   const direction=state.at===e.to?-1:1;
-  const x=(src.px+dst.px)/2,y=(src.py+dst.py)/2;
-  const r=Math.max(8,Math.min(15,src.size*.072));
+  const {x,y,r,dx}=marker(e,points);
   c.save(); c.lineCap='round';c.lineJoin='round';
-  c.beginPath();c.moveTo(src.px,src.py);c.lineTo(dst.px,dst.py);
+  c.beginPath();c.moveTo(src.px,src.py);c.quadraticCurveTo(x+dx,y,dst.px,dst.py);
   c.setLineDash([r*.66,r*.82]);
   if(active && !reduced) c.lineDashOffset=-direction*time*.024;
   c.lineWidth=r*.55;c.strokeStyle=active?'#bb6e20':e.cost===0?'#158576':e.cost===2?'#6c6696':'#397db0c2';c.stroke();
   c.lineWidth=r*.32;c.strokeStyle=active?'#fff57f':e.cost===0?'#98ffdc':'#f6fdff';c.stroke();
+  c.restore();
+}
+function signs(c,e,points,state,active) {
+  const src=points[e.from],dst=points[e.to];
+  const {x,y,r,dx}=marker(e,points);
+  const direction=state.at===e.to?-1:1;
+  c.save();c.lineCap='round';c.lineJoin='round';
   if(active || e.cost===0) {
     const angle=Math.atan2(dst.py-src.py,dst.px-src.px);
     chevron(c,x,y,angle+(direction<0 && e.cost!==0?Math.PI:0),r,e.cost===0?'#038976':'#f6890e');
   }
   if(e.cost===2) {
-    const cy=active?y-r*1.9:y;
+    if(active && dx) c.translate(Math.sign(dx)*(r*2+2),0);
+    const cy=active && !dx?y-r*2-2:y;
     disc(c,x,cy,r+2,'#fffdf0');disc(c,x,cy,r,'#6a5c96');
     c.translate(x,cy);c.scale(r/10,r/10);
     c.fillStyle='#ffe351';c.fill(new Path2D('M2 -9L-6 1H-1L-3 9L6 -2H1Z'));
@@ -95,7 +103,7 @@ export class Board {
     this.canvas=canvas;
     this.c=canvas.getContext('2d');this.art=art;
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.particles=[];
+    this.landed=null;
     this.animation=null;
     this.hover=-1;
     this.hint=-1;
@@ -109,61 +117,63 @@ export class Board {
   set(route,state) {
     this.route=route;this.state=state;
     this.animation=null;this.hint=-1;this.focus=-1;this.hover=-1;
-    this.particles.length=0;
+    this.landed=null;this.shake=0;
     this.resize();
   }
   resize() {
     const {clientWidth:w,clientHeight:h}=this.canvas;
     const pixel=Math.min(2,devicePixelRatio||1);
-    this.canvas.width=Math.round(w*pixel);this.canvas.height=Math.round(h*pixel);
+    if(this.canvas.width!==Math.round(w*pixel)) this.canvas.width=Math.round(w*pixel);
+    if(this.canvas.height!==Math.round(h*pixel)) this.canvas.height=Math.round(h*pixel);
     this.c.setTransform(pixel,0,0,pixel,0,0);
     this.w=w;this.h=h;
     this.portrait=window.matchMedia('(max-aspect-ratio:9/10), (max-width:660px) and (min-height:500px)').matches;
     const top=Math.max(...['header','.hud'].map(s=>document.querySelector(s).getBoundingClientRect().bottom));
     const bottom=Math.min(...['footer','#advice'].map(s=>document.querySelector(s).getBoundingClientRect().top));
-    this.points=layout(this.route,w,h,top+6,bottom-8,this.portrait);
+    this.top=top+6;
+    this.points=layout(this.route,w,h,this.top,bottom-8,this.portrait);
     this.draw();
   }
   hit(x,y) {
+    if(this.state) {
+      for(const p of this.points) {
+        const {edge}=passage(this.route,this.state,p.id);
+        if(!edge) continue;
+        const m=marker(edge,this.points);
+        if(Math.hypot(x-m.x,y-m.y)<22) return p.id;
+      }
+    }
     let chosen=-1,distance=Infinity;
     for(const p of this.points) {
       const d=Math.hypot(x-p.px,y-p.py);
-      const pickup=p.mail || p.fuel || p.bonus;
-      const above=pickup && Math.hypot(x-p.px,y-p.py+p.size*.55)<Math.max(22,p.size*.23);
+      const pickup=(p.mail || p.fuel || p.bonus) && (!this.state || !visited(this.state,p.id));
+      const above=pickup && (Math.hypot(x-p.px,y-p.py+p.size*.55)<Math.max(22,p.size*.23) ||
+        p.mail && p.fuel && Math.hypot(x-p.px-p.size*.35,y-p.py+p.size*.32)<23);
       if((above || d<Math.max(26,p.size*.53)) && d<distance) {distance=d;chosen=p.id;}
-    }
-    if(chosen===-1) {
-      const a=this.points[this.state.at];
-      for(const p of this.points) {
-        if(passage(this.route,this.state,p.id).edge && Math.hypot(x-(a.px+p.px)/2,y-(a.py+p.py)/2)<22) return p.id;
-      }
     }
     return chosen;
   }
   move(next,done) {
     this.hover=-1;this.focus=-1;this.hint=-1;
-    this.animation={begin:this.time,next,done};
+    const {edge}=passage(this.route,this.state,next.at);
+    this.animation={begin:this.time,from:this.state.at,next,done,cost:edge.cost};
   }
-  burst(node,colorful=false) {
-    if(this.reduced) return;
-    const {px,py,size}=this.points[node];
-    for(let i=0; i<(colorful?60:22); i++) {
-      const angle=Math.random()*tau, speed=(.2+Math.random()*.65)*size;
-      const colors=colorful?['#ff6757','#fff58f','#4bc5eb','#ffba2f','#fff']:['#fff6ad','#fff','#ffc343'];
-      this.particles.push({x:px,y:py-size*.25,vx:Math.sin(angle)*speed,vy:Math.cos(angle)*speed-size*.42,life:this.time, color:colors[i%colors.length],size:3+Math.random()*8});
-    }
+  touchdown() {
+    const {next,done,from,cost,begin}=this.animation;
+    const node=this.route.nodes[next.at];
+    const rewards=visited(this.state,next.at)?[]:[
+      ...(node.mail?['mail']:[]),...(node.fuel?['fuel']:[]),...(node.bonus?['seal']:[])
+    ];
+    this.landed={time:this.time,from,cost,begin,at:next.at,rewards};
+    this.state=next;this.animation=null;
+    done(rewards);
   }
   frame(now) {
     const delta=Math.min(now-this.last,70);this.last=now;
     if(!this.paused) {
       this.time+=delta;
-      if(this.animation && this.time-this.animation.begin>=(this.reduced?1:490)) {
-        const {next,done}=this.animation;
-        this.state=next;this.animation=null;
-        this.land=this.time;
-        this.burst(next.at,next.at===this.route.goal);
-        done();
-      }
+      if(this.animation && this.time-this.animation.begin>=(this.reduced?1:flightTime)) this.touchdown();
+      if(this.landed && this.time-this.landed.time>=1160) this.landed=null;
       this.draw();
     }
     requestAnimationFrame(t=>this.frame(t));
@@ -172,25 +182,29 @@ export class Board {
     const c=this.c,t=this.reduced?0:this.time;
     c.clearRect(0,0,this.w,this.h);
     c.save();
-    if(this.shake>t && !this.reduced) c.translate(Math.sin(t*.09)*3,0);
     if(!this.reduced) {
-      for(let i=0;i<30;i++) {
-        const x=(this.w*(i*.319+1)+(t*(i%3+1))*.01)%this.w;
-        const y=(this.h*(i*.71488+1)+24*Math.sin(i+t/1200))%this.h;
-        twinkle(c,x,y,(i%4+2)*(1+Math.sin(i+t/680)),'#fffee6bd');
+      if(this.shake>t) c.translate(Math.sin(t*.09)*3,0);
+      if(this.animation?.cost===2) {
+        const strength=2.5*Math.sin(Math.PI*(t-this.animation.begin)/flightTime);
+        c.translate(Math.sin(t*.091)*strength,Math.cos(t*.074)*strength*.7);
       }
     }
+    atmosphere(c,this.art.cloud,this.w,this.h,t);
     const legal=new Set(this.route.nodes.filter(n=>passage(this.route,this.state,n.id).edge).map(n=>n.id));
     for(const e of this.route.edges) {
       const id=e.from===this.state.at?e.to:e.to===this.state.at?e.from:-1;
       airway(c,e,this.points,this.state,legal.has(id),t,this.reduced);
     }
     for(const p of this.points) this.drawIsland(p,t,legal.has(p.id));
-    this.drawPlane(t);
-    this.particles=this.particles.filter(p=>t-p.life<820);
-    for(const p of this.particles) {
-      const age=(t-p.life)/820;
-      twinkle(c,p.x+p.vx*age,p.y+p.vy*age+150*age*age,p.size*(1-age),p.color);
+    if(!this.animation) this.drawPlane(t);
+    for(const e of this.route.edges) {
+      const id=e.from===this.state.at?e.to:e.to===this.state.at?e.from:-1;
+      if(e.cost!==1 || legal.has(id)) signs(c,e,this.points,this.state,legal.has(id));
+    }
+    if(this.animation) this.drawPlane(t);
+    if(this.landed && !this.reduced) {
+      const {time,at,rewards}=this.landed;
+      landing(c,this.points[at],t-time,rewards,this.w,this.top,font);
     }
     c.restore();
   }
@@ -199,7 +213,8 @@ export class Board {
     const here=this.state.at===id;
     const chosen=this.hint===id || this.focus===id || this.hover===id;
     const pulse=Math.sin(t/390+id*.5);
-    const lift=chosen?-.035*p.size:0;
+    const bounce=this.landed?.at===id && !this.reduced?sink(t-this.landed.time):0;
+    const lift=(bounce-(chosen?.035:0))*p.size;
     const r=p.size*(chosen?1.055:1);
     c.save();c.translate(x,y+lift+Math.sin(t/720+id)*r*.012);
     if(chosen || legal) {
@@ -214,7 +229,8 @@ export class Board {
     c.shadowColor='rgba(19,76,123,.24)';c.shadowBlur=r*.06;c.shadowOffsetY=r*.07;
     sprite(c,this.art[art],0,-.035*r,r);
     c.restore();
-    if(art==='mill') sprite(c,this.art.sails,r*.025,-r*.265,.55*r,t/2300);
+    if(art==='mill') sprite(c,this.art.sails,r*.025,-r*.265,.55*r,t/1570+.12*Math.sin(t/2050));
+    if(art==='tower') beacon(c,r,t,ready(this.route,this.state));
     const has=visited(this.state,id);
     const badge=Math.max(32,r*.326);
     if(!has && p.mail) {
@@ -234,37 +250,31 @@ export class Board {
     }
     if(art==='tower' && !here) {
       const open=ready(this.route,this.state);
-      if(open) {
-        const glow=c.createRadialGradient(0,-r*.48,2,0,-r*.48,.49*r);
-        glow.addColorStop(0,'#ffffbc');glow.addColorStop(1,'#fff67e00');
-        disc(c,0,-r*.48,.49*r,glow);
-      }
       label(c,open?'投递':'终点',0,r*.42,Math.max(12,Math.min(18,r*.079)),open?'#c76318':'#235d88');
     }
     c.restore();
   }
   drawPlane(t) {
-    const p=this.points[this.state.at],r=p.size;
-    let x=p.px,y=p.py-r*(p.id===0?.23:.33),angle=0,flip=false;
-    const zoom=p.id===0?1.01:.89;
-    let width=r*zoom;
-    if(this.animation) {
-      const dest=this.points[this.animation.next.at];
-      const progress=ease(Math.min(1,(t-this.animation.begin)/490));
-      const arc=Math.sin(progress*Math.PI);
-      flip=dest.px<x;
-      x+=(dest.px-x)*progress;
-      y+=(dest.py-dest.size*.33-y)*progress-arc*r*.48;
-      width+=(dest.size*.89-width)*progress;
-      angle=(flip?-1:1)*(.38*progress-.16);
-      for(let i=9;i>=0;i--) {
-        const f=Math.max(0,progress-.025*i);
-        disc(this.c,p.px+(dest.px-p.px)*f,p.py+(dest.py-p.py)*f-r*(.26+Math.sin(f*Math.PI)*.48),r*(.055-.004*i),'#fffef4b0');
+    const from=this.points[this.state.at];
+    const anim=this.reduced?null:this.animation;
+    const dest=anim?this.points[anim.next.at]:from;
+    const elapsed=anim?t-anim.begin:0;
+    const plane=pose(from,dest,elapsed,this.top);
+    if(this.landed && !this.reduced) {
+      const {time,from:origin,at,begin,cost}=this.landed;
+      if(t-begin<flightTime+430) wake(this.c,this.points[origin],this.points[at],t-begin,this.top,cost);
+      if(!anim) {
+        plane.y+=from.size*sink(t-time);
+        plane.width*=1+.06*Math.sin(Math.PI*Math.min(1,(t-time)/220));
       }
-    } else if(this.land && t-this.land<230) width*=1+.08*Math.sin(Math.PI*(t-this.land)/230);
+    }
+    if(anim) {
+      wake(this.c,from,dest,elapsed,this.top,anim.cost);
+      weather(this.c,from,dest,plane,elapsed,anim.cost);
+    }
     const sway=Math.sin(t/309);
     this.c.save();this.c.shadowColor='#63362448';this.c.shadowBlur=4;this.c.shadowOffsetY=5;
-    sprite(this.c,this.art.plane,x,y+sway*r*.023,width,angle+sway*.034,flip);
+    sprite(this.c,this.art.plane,plane.x,plane.y+sway*plane.width*.023,plane.width,plane.angle+sway*.034,plane.flip);
     this.c.restore();
   }
 }

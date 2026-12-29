@@ -1,4 +1,4 @@
-# 风屿邮局 · Windmail
+# 风屿邮局 · Windmail v1.2.0
 
 驾驶红色邮机穿行浮岛，规划好收信和加油的顺序，用有限的燃油把信送到灯塔。这款中文策略解谜游戏有 **12 条主线、36 颗主线星**，另有每 40 天轮转一次的每日特快。无需账号、依赖包或外部服务。
 
@@ -6,7 +6,7 @@
 
 ## 启动与验证
 
-准备 Node.js 22 或更高版本，以及支持原生 ES 模块、Canvas 2D 和 `dialog` 的现代浏览器。已附运行时所需全部文件。以下命令均从工程根目录执行。
+准备 Node.js 22 或更高版本，以及支持原生 ES 模块、Canvas 2D、Web Audio、MP3、Web Animations 和 `dialog` 的现代浏览器。已附运行时所需全部文件。以下命令均从工程根目录执行。
 
 ```sh
 node server.mjs
@@ -36,18 +36,20 @@ node --test tests/*.test.mjs
 |`index.html`、`style.css`、`src/`|UTF-8 HTML / CSS / 原生 JS 模块；界面、单画布渲染、音效、关卡、求解、存档|
 |`server.mjs`|仅绑定本机的 Node 预览服务，提供游戏文件与 PNG 封面|
 |`assets/`、`cover.svg`|透明 PNG、WebP 云海、MP3、16:9 无字封面（SVG 与 PNG）、素材来源清单 `assets/MANIFEST_MEDIA.json`|
-|`art/`|原创绘制脚本。仅重绘时需要支持 librsvg 和 WebP 的本机 FFmpeg，详见[制作记录](docs/HISTORY.md)|
+|`art/`|原有画稿的绘制脚本。仅重绘时需要支持 librsvg 和 WebP 的本机 FFmpeg，详见[制作记录](docs/HISTORY.md)|
 |`docs/DESIGN.md`|选题草案、画面草图、规则取舍、状态定义及逐关参考解|
-|`docs/HISTORY.md`、`docs/1.0.0-to-1.1.0.patch`|本地里程碑与可反向核验的浏览器源码差异|
+|`docs/HISTORY.md`、`docs/1.0.0-to-1.1.0.patch`、`docs/1.1.0-to-1.2.0.patch`|三个本地里程碑与两份可反向核验的 unified diff|
 |`docs/QA.md`、`tests/`|浏览器复现步骤和离线自动化测试|
 |`RIGHTS.md`、`ACCEPTANCE.md`|来源与使用许可、逐项验收依据|
 
-**封面**：在工程副本根目录执行 `node art/render.mjs` 可重绘全部美术。脚本自动创建临时目录，生成原创 [cover.svg](cover.svg)，再用本机 FFmpeg 的 librsvg 解码器直接栅格化为 [assets/cover.png](assets/cover.png)（1280×720）。两份封面与其他交付素材均在[授权范围](RIGHTS.md)内。
+**封面**：在工程副本根目录执行 `node art/render.mjs` 可重绘原有场景、角色和封面（不覆盖新云层和配音）。脚本自动创建临时目录，生成原创 [cover.svg](cover.svg)，再用本机 FFmpeg 的 librsvg 解码器直接栅格化为 [assets/cover.png](assets/cover.png)（1280×720）。两份封面与其他交付素材均在[授权范围](RIGHTS.md)内。
 
-**声音**：短音效由 Web Audio 实时合成。起飞、收齐、送达时优先使用设备本地中文声线；找不到时播放随包的英文 MP3，由本机 FFmpeg 调用 Flite 的 `slt` 声线离线合成。重绘美术不会改动音频。
+**声音与动态效果**：首次交互后，原创的马林巴、低音和柔拍循环淡入。起飞、收信、取得星章、收齐和送达直接播放五段随包中文 MP3；快速连飞时优先播报收齐和送达，不叠加人声。右上角声音按钮统一切换配乐、音效和语音，暂停或切到后台时声音暂停。系统开启减少动态效果后会关闭抖动、电光、礼花等动效。浏览器需允许本站在交互后播放声音。
+
+**版本核验**：`node --test tests/handoff.test.mjs` 在内存中逐步还原两版历史源码。`node --test tests/audio.test.mjs tests/effects.test.mjs` 单独检查声音调度、飞行动画与交互定位。
 
 ## 供给与商业边界
 
-- **同类可供量：1 套**。本次交付《风屿邮局》v1.1.0 可运行工程，历史差异、关卡和每日变体不另计件。相关作品即本工程，无可核验的过往商业案例可附，未承诺后续数量或交期。
+- **同类可供量：1 套**。本次随包交付《风屿邮局》v1.2.0 可运行工程，交付时间为本次提交时，历史差异、关卡和每日变体不另计件。相关作品即本工程，无可核验的过往商业案例可附，无额外批次或延期交付。
 - **这是原创、可部署的商业发行候选工程，尚未上架或产生收入。** 定位为可授权分发的单机完整版。本次不含商业上线证明、录屏轨迹或真人评审数据集。
-- 静态部署时，保持 `index.html`、`style.css`、`src/` 和 `assets/` 中游戏图片及音频的相对路径，为 `.mjs` 配置 JavaScript MIME 类型。无需公开整个工作目录。上架前请发行方复核权利范围与目标设备兼容性。
+- 静态部署时，保持 `index.html`、`style.css`、`src/` 和 `assets/` 中游戏图片及音频的相对路径，为 `.mjs` 配置 JavaScript MIME 类型。无需公开整个工作目录。来源及许可范围见 [RIGHTS.md](RIGHTS.md)。商业发行及训练使用前，请核对生成服务条款和目标设备兼容性。

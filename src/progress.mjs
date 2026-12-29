@@ -8,7 +8,7 @@ export function progress(raw, day=dailyKey()) {
   if(!raw) return empty;
   let data;
   try { data=JSON.parse(raw); } catch {return empty;}
-  if(!['1.0.0', VERSION].includes(data?.version)) return empty;
+  if(!['1.0.0', '1.1.0', VERSION].includes(data?.version)) return empty;
   if(Array.isArray(data.stars)) empty.stars=routes.map((_,i)=>validStars(data.stars[i])?data.stars[i]:0);
   empty.muted = data.muted===true;
   if(data.daily?.day===day && validStars(data.daily.stars)) empty.daily.stars=data.daily.stars;

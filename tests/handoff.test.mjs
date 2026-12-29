@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile,readdir } from 'node:fs/promises';
 import { VERSION, rating, replay } from '../src/flight.mjs';
 import { routes } from '../src/routes.mjs';
@@ -45,30 +46,62 @@ test('设计航表与当前关卡逐行一致，每条示例都能实际获得�
   }
 });
 
-test('版本差异：核验补丁两侧的行数及交付源码中的目标行',async()=>{
-  const patch=await text(`docs/1.0.0-to-${VERSION}.patch`);
-  const history=await text('docs/HISTORY.md');
-  assert.ok(history.includes(VERSION) && history.includes('1.0.0'));
-  const sections=patch.split(/^--- a\//m).slice(1);
-  assert.equal(sections.length,6);
+// Verify each unified diff against its actual target, then reconstruct the earlier
+// source tree in memory. No system patch tool or working-tree edits required.
+function reverse(files,patch,expected) {
+  const sections=patch.split(/^--- /m).slice(1);
+  assert.equal(sections.length,expected);
   for(const section of sections) {
     const [paths,...hunks]=section.split(/^@@ /m);
-    const [file,destination]=paths.split('\n');
+    const [origin,destination]=paths.split('\n');
+    const file=destination.slice(6);
     assert.match(file,/^(src\/[a-z]+\.mjs|style\.css)$/);
     assert.equal(destination,`+++ b/${file}`);
-    assert.ok(hunks.length>0,file);
-    const source=(await text(file)).split('\n');
-    let delta=0;
+    const added=origin==='/dev/null';
+    assert.equal(origin,added?'/dev/null':`a/${file}`);
+    assert.ok(hunks.length>0 && files.has(file),file);
+    const source=files.get(file).split('\n');
+    let delta=added?1:0,previousEnd=0;
+    const edits=[];
     for(const hunk of hunks) {
       const [header,...lines]=hunk.replace(/\n$/,'').split('\n');
       const [,oldStart,oldCount,start,count]=header.match(/^-(\d+),(\d+) \+(\d+),(\d+) @@$/);
       assert.equal(+oldStart+delta,+start,file);
+      assert.ok(+start>previousEnd,file);
+      previousEnd=+start+Number(count)-1;
       assert.ok(lines.every(line=>/^[ +\-]/.test(line)),file);
-      assert.equal(lines.filter(s=>s[0]!=='+').length,+oldCount,file);
+      const before=lines.filter(s=>s[0]!=='+').map(s=>s.slice(1));
+      assert.equal(before.length,+oldCount,file);
       const target=lines.filter(s=>s[0]!=='-').map(s=>s.slice(1));
       assert.equal(target.length,+count,file);
       assert.deepEqual(source.slice(+start-1,+start-1+Number(count)),target,file);
+      edits.push([+start-1,+count,...before]);
       delta+=count-oldCount;
     }
+    for(const edit of edits.reverse()) source.splice(...edit);
+    if(added) {
+      assert.deepEqual(source,['']);
+      files.delete(file);
+    } else files.set(file,source.join('\n'));
+  }
+}
+
+test('版本差异：核验两份补丁双方行数、目标行与还原后两次历史快照的完整内容',async()=>{
+  assert.equal(VERSION,'1.2.0');
+  const history=await text('docs/HISTORY.md');
+  const paths=['index.html','style.css',...(await readdir(new URL('src/',root))).map(f=>`src/${f}`)];
+  const files=new Map(await Promise.all(paths.map(async path=>[path,await text(path)])));
+  for(const [old,next,count,digest] of [
+    ['1.1.0',VERSION,7,'97f86d207373a58af76bff6df0da19953f9cb328b62a3dfad8904c4bfb0cfa2c'],
+    ['1.0.0','1.1.0',6,'bd6c30b203fb0aae25270e74c708448e4f7ca2823b5a63761a6b84ce0224a1a7']
+  ]) {
+    const path=`${old}-to-${next}.patch`;
+    assert.ok(history.includes(path));
+    reverse(files,await text('docs/'+path),count);
+    assert.ok(files.get('src/flight.mjs').includes(`VERSION = '${old}'`));
+    const hash=createHash('sha256');
+    for(const file of [...files.keys()].sort()) hash.update(file+'\0').update(files.get(file));
+    assert.equal(hash.digest('hex'),digest,old);
   }
 });
+

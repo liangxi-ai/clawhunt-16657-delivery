@@ -32,7 +32,7 @@ test('从落点重算中途进度，跨小版本续飞，异常与已完成路�
   p.path=[1,3,4];
   const data=restore(p);
   assert.deepEqual(data,p);
-  assert.deepEqual(progress(JSON.stringify({...p,version:'1.0.0'}),day),p);
+  for(const version of ['1.0.0','1.1.0']) assert.deepEqual(progress(JSON.stringify({...p,version}),day),p);
   assert.equal(replay(routes[0],data.path).at(-1).fuel,3);
   for(const bad of ['wrong','{}','null','{"version":"0"}']) assert.deepEqual(progress(bad,day),progress(null,day));
   for(const path of [[9],[1,3,6],[1,3,4,5,6],['1'],[1,null],Array(100).fill(1)]) assert.deepEqual(restore({...p,path}).path,[]);

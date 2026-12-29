@@ -120,31 +120,52 @@
       "license": "self-generated"
     },
     {
-      "path": "assets/arrive.mp3",
-      "kind": "audio",
-      "provider": "local_flite_slt_ffmpeg",
-      "prompt_summary": "Special delivery!",
+      "path": "cover.svg",
+      "kind": "image",
+      "provider": "original_art_mjs",
+      "prompt_summary": "无字 16:9 飞越风屿插画",
       "license": "self-generated"
     },
     {
-      "path": "assets/ready.mp3",
-      "kind": "audio",
-      "provider": "local_flite_slt_ffmpeg",
-      "prompt_summary": "Next stop, the lighthouse!",
+      "path": "assets/cloud.png",
+      "kind": "image",
+      "provider": "gateway_image",
+      "prompt_summary": "横向积云，左上方奶油暖光，冰蓝阴影。独立透明切图，经 FFmpeg 调为晴空配色，供云海视差使用。",
       "license": "self-generated"
     },
     {
       "path": "assets/takeoff.mp3",
       "kind": "audio",
-      "provider": "local_flite_slt_ffmpeg",
-      "prompt_summary": "Air mail, ready for takeoff!",
+      "provider": "local_voice",
+      "prompt_summary": "风屿邮机准备完毕，出发啦！",
       "license": "self-generated"
     },
     {
-      "path": "cover.svg",
-      "kind": "image",
-      "provider": "original_art_mjs",
-      "prompt_summary": "无字 16:9 飞越风屿插画",
+      "path": "assets/mail.mp3",
+      "kind": "audio",
+      "provider": "local_voice",
+      "prompt_summary": "叮咚，收到一封金信封！",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/seal.mp3",
+      "kind": "audio",
+      "provider": "local_voice",
+      "prompt_summary": "太棒了，拿到星章啦！",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/ready.mp3",
+      "kind": "audio",
+      "provider": "local_voice",
+      "prompt_summary": "信件收齐啦，全速飞往灯塔！",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/arrive.mp3",
+      "kind": "audio",
+      "provider": "local_voice",
+      "prompt_summary": "投递成功，完美送达！",
       "license": "self-generated"
     }
   ],
