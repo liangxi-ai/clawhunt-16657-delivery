@@ -4,7 +4,7 @@ import { extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const types = {'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg'};
-const allowed = /^\/(?:index\.html|style\.css|src\/[a-z]+\.mjs|assets\/[a-z]+\.(?:png|webp|mp3))$/;
+const allowed = /^\/(?:index\.html|style\.css|src\/[a-z]+\.mjs|assets\/[a-z_]+\.(?:png|webp|mp3))$/;
 export function server() {
   return createServer(async (req,res)=>{
     let path=req.url.split('?')[0];

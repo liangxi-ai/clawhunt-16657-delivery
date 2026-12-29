@@ -1,16 +1,22 @@
-# 风屿邮局 · 验收对照
+# 风屿邮局 v2.0 · 验收对照
 
-**交付单位：可运行游戏工程 1 套，v1.1.0。** 从工程根目录执行 `node --test tests/*.test.mjs` 可离线核验。浏览器复验按 `README.md` 启动，场景与操作见 `docs/QA.md`。
+交付单位：可运行游戏工程 1 套。在工程根目录执行 `node --test tests/*.test.mjs` 可离线核验。
 
-|原验收项|交付内容与边界|核验依据|
+|验收项|交付内容|核验方式|
 |---|---|---|
-|1. 交付一套「商业化上线项目·可运行游戏工程」材料并附结构与格式说明|**工程与说明已交付，商业上线定位为待发行新作**。`README.md` 列明环境、格式和部署方式。`index.html`、`style.css`、`src/`、`server.mjs` 为运行源码；`assets/`、`cover.svg`、`art/` 为素材与画稿。未上架，无商店 ID、发行合同、用户规模或收入证明。|`docs/DESIGN.md` 提供设计草案和航表，`docs/HISTORY.md` 说明本地里程碑。`tests/handoff.test.mjs` 核对航表与 `docs/1.0.0-to-1.1.0.patch`；`tests/package.test.mjs` 检查资源、模块引用和本机 HTTP 服务。|
-|2. 工程能运行 / 轨迹三要素可对齐 / 评审可定位到版本场景（按类别取用）|本次为工程类。`src/flight.mjs`、`src/routes.mjs` 支持路径复演；`src/board.mjs`、`src/app.mjs`、`src/audio.mjs`、`src/progress.mjs` 实现交互、声音与存档。未提供画面、操作、结果三轨录制或真人评审数据。|`tests/flight.test.mjs` 覆盖主线、40 日轮转、耗油、死局与评分；`tests/progress.test.mjs` 覆盖续飞、解锁、存储不可用与点击定位。`docs/QA.md` 按版本、视口和关卡记录浏览器操作与观察结果。|
-|3. 写明可供量|`README.md` 的「供给与商业边界」列明**同类可供量：1 套**。只计本次交付，版本差异、12 条主线与每日变体不另计件。|`tests/handoff.test.mjs` 核验数量声明与单一入口；`tests/flight.test.mjs` 核对包内主线。|
-|4. 附来源与授权说明|`RIGHTS.md` 的许可覆盖全部交付素材，包括原创 `cover.svg`、由其直接栅格化的 `assets/cover.png`（1280×720）和三段英文 MP3。许可涵盖商业化、AI 模型训练、评测及改写加工。`assets/MANIFEST_MEDIA.json` 逐件列明来源。|`tests/package.test.mjs` 核对封面、媒体格式与清单；`tests/handoff.test.mjs` 核对授权范围和交付文档。权属、许可效力及上架合规由权利人和发行方复核。|
+|1. 可运行游戏工程，附结构与格式说明|完整单机游戏：24 条主线、40 日每日特快、无尽巡航、航海图、工坊、图鉴与成就。[README.md](README.md) 说明启动、部署和目录|`node server.mjs` 启动。`tests/package.test.mjs` 核对文件、引用与本机服务|
+|2. 工程能运行，场景可定位、可复演|规则与渲染分离，每条航线可用落点序列复演。[docs/DESIGN.md](docs/DESIGN.md) 给出 24 条三星参考解|`tests/flight.test.mjs`、`tests/solver.test.mjs`。浏览器全流程见 [docs/QA.md](docs/QA.md)|
+|3. 写明可供量|同类可供量：1 套|[README.md](README.md) 的「供给说明」|
+|4. 附来源与授权说明|[RIGHTS.md](RIGHTS.md) 与 `assets/MANIFEST_MEDIA.json` 逐件列明来源、用途和许可|`tests/package.test.mjs` 核对清单、目录与源码引用三方一致|
 
-## 补充说明
+## 旗舰版要求
 
-- 选题、相关作品、供给数量和交付时点见 `README.md`。本工程是本次原创样品，无可核验的往期商业案例可附。
-- 游戏资源随包提供，无需额外下载、账号或外部运行时 SDK，不含凭证或真实生产数据。
-- `node art/render.mjs` 在本机通过 FFmpeg / librsvg 重绘美术。英文 MP3 由本机 Flite `slt` 声线合成，设备没有本地中文声线时使用。美术与声音制作步骤见 `docs/HISTORY.md`。
+|要求|实现|核验|
+|---|---|---|
+|素材整合，无孤儿文件|`assets/` 共 21 件素材，全部被引用并登记|`tests/package.test.mjs`|
+|4 章 24 关、72 星|四种航域，逐章引入顺风、特急、雷暴与风桥、风涡|`tests/solver.test.mjs`、`tests/progress.test.mjs`|
+|全部航线可三星通关|独立 Dijkstra 求解器覆盖 24 条主线和 40 条每日航线，目标航程等于最优三星航程|`tests/dijkstra.mjs`、`tests/solver.test.mjs`|
+|无尽巡航|每个海域生成后先求解，再交给玩家|`tests/solver.test.mjs`|
+|工坊、12 张明信片、10 项成就|邮戳经济、改装开关、奖励与存档|`tests/progress.test.mjs`|
+|四首配乐、九条中文语音|按航域交叉淡化，语音按优先级排队，静音与切后台统一处理|`tests/audio.test.mjs`|
+|桌面与竖屏界面|1280×720 与 390×844 全流程通过，另检查横屏手机、窄屏与平板|`tests/geometry.test.mjs`、[docs/QA.md](docs/QA.md)|

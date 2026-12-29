@@ -1,136 +1,100 @@
 {
+  "version": "2.0.0",
   "assets": [
     {
       "path": "assets/cover.png",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "风屿邮局 16:9 原创封面插画（由 cover.svg 渲染）",
+      "provider": "agnes_ai",
+      "prompt_summary": "红色双翼邮机飞越灯塔浮岛群，1280×720 电影感封面",
+      "usage": "标题画面主视觉",
       "license": "self-generated"
     },
     {
-      "path": "assets/sky.webp",
+      "path": "assets/bg_emerald.webp",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "日光、云海、远岛与飞鸟",
+      "provider": "agnes_ai",
+      "prompt_summary": "翡翠晨风群岛：晨光、积云与碧色海面，1280×720",
+      "usage": "第一章航线、世界航海图、明信片背景",
       "license": "self-generated"
     },
     {
-      "path": "assets/mark.png",
+      "path": "assets/bg_sunset.webp",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "风屿邮局手绘中文标题",
+      "provider": "agnes_ai",
+      "prompt_summary": "琥珀暮霞航路：落日与金色云海，1280×720",
+      "usage": "第二章航线、世界航海图、明信片背景",
       "license": "self-generated"
     },
     {
-      "path": "assets/stamp.png",
+      "path": "assets/bg_storm.webp",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "灯塔纪念邮票",
+      "provider": "agnes_ai",
+      "prompt_summary": "苍雷暴风海峡：雷暴积云与深色海面，1280×720",
+      "usage": "第三章航线、世界航海图、明信片背景",
       "license": "self-generated"
     },
     {
-      "path": "assets/pilot.png",
+      "path": "assets/bg_aurora.webp",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "护目镜柯基飞行员",
+      "provider": "agnes_ai",
+      "prompt_summary": "星穹极光圣域：极光与星空云层，1280×720",
+      "usage": "第四章航线、世界航海图、明信片背景",
       "license": "self-generated"
     },
     {
-      "path": "assets/plane.png",
+      "path": "assets/plane_red.png",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "飞行员与红色单翼邮机",
+      "provider": "agnes_ai",
+      "prompt_summary": "红隼邮机透明切图，机头朝右；已清理镂空处残留白底",
+      "usage": "默认邮机、站点图标、明信片",
       "license": "self-generated"
     },
     {
-      "path": "assets/letter.png",
+      "path": "assets/plane_gold.png",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "爱心蜡封金信件",
+      "provider": "agnes_ai",
+      "prompt_summary": "鎏金信天翁透明切图，机头朝右；已清理翼间残留白底",
+      "usage": "工坊解锁的旗舰涂装",
       "license": "self-generated"
     },
     {
-      "path": "assets/seal.png",
+      "path": "assets/island_hub.png",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "星形纪念章",
+      "provider": "agnes_ai",
+      "prompt_summary": "风车邮局浮岛透明切图；已清理塔架残留白底",
+      "usage": "起点邮局，镜像后用作中继岛",
       "license": "self-generated"
     },
     {
-      "path": "assets/sails.png",
+      "path": "assets/island_village.png",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "四片木质风车翼",
+      "provider": "agnes_ai",
+      "prompt_summary": "花院邮筒浮岛透明切图",
+      "usage": "航线中的收信岛、明信片",
       "license": "self-generated"
     },
     {
-      "path": "assets/port.png",
+      "path": "assets/island_fuel.png",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "起点风向旗跑道",
+      "provider": "agnes_ai",
+      "prompt_summary": "黄铜油罐浮岛透明切图",
+      "usage": "航线中的燃油补给岛、明信片",
       "license": "self-generated"
     },
     {
-      "path": "assets/home.png",
+      "path": "assets/island_portal.png",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "红瓦信屋岛",
+      "provider": "agnes_ai",
+      "prompt_summary": "星轨风涡石门浮岛透明切图",
+      "usage": "第四章成对传送门",
       "license": "self-generated"
     },
     {
-      "path": "assets/inn.png",
+      "path": "assets/island_lighthouse.png",
       "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "双屋旅店岛",
-      "license": "self-generated"
-    },
-    {
-      "path": "assets/mill.png",
-      "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "风车岛",
-      "license": "self-generated"
-    },
-    {
-      "path": "assets/station.png",
-      "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "加油小屋岛",
-      "license": "self-generated"
-    },
-    {
-      "path": "assets/tower.png",
-      "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "投递终点灯塔岛",
-      "license": "self-generated"
-    },
-    {
-      "path": "assets/garden.png",
-      "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "林中油泵岛",
-      "license": "self-generated"
-    },
-    {
-      "path": "assets/grove.png",
-      "kind": "image",
-      "provider": "original_art_mjs_librsvg",
-      "prompt_summary": "杉树林岛",
-      "license": "self-generated"
-    },
-    {
-      "path": "cover.svg",
-      "kind": "image",
-      "provider": "original_art_mjs",
-      "prompt_summary": "无字 16:9 飞越风屿插画",
-      "license": "self-generated"
-    },
-    {
-      "path": "assets/cloud.png",
-      "kind": "image",
-      "provider": "gateway_image",
-      "prompt_summary": "横向积云，左上方奶油暖光，冰蓝阴影。独立透明切图，经 FFmpeg 调为晴空配色，供云海视差使用。",
+      "provider": "agnes_ai",
+      "prompt_summary": "灯塔主岛透明切图；已补全塔身左侧缺损墙面",
+      "usage": "航线终点、明信片邮票",
       "license": "self-generated"
     },
     {
@@ -138,6 +102,7 @@
       "kind": "audio",
       "provider": "local_voice",
       "prompt_summary": "风屿邮机准备完毕，出发啦！",
+      "usage": "每条航线首次起飞",
       "license": "self-generated"
     },
     {
@@ -145,6 +110,7 @@
       "kind": "audio",
       "provider": "local_voice",
       "prompt_summary": "叮咚，收到一封金信封！",
+      "usage": "取得信件时播放",
       "license": "self-generated"
     },
     {
@@ -152,6 +118,7 @@
       "kind": "audio",
       "provider": "local_voice",
       "prompt_summary": "太棒了，拿到星章啦！",
+      "usage": "取得星章时播放",
       "license": "self-generated"
     },
     {
@@ -159,6 +126,7 @@
       "kind": "audio",
       "provider": "local_voice",
       "prompt_summary": "信件收齐啦，全速飞往灯塔！",
+      "usage": "信件全部收齐时播放",
       "license": "self-generated"
     },
     {
@@ -166,6 +134,39 @@
       "kind": "audio",
       "provider": "local_voice",
       "prompt_summary": "投递成功，完美送达！",
+      "usage": "送达灯塔时播放",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/vo_chapter.mp3",
+      "kind": "audio",
+      "provider": "local_voice",
+      "prompt_summary": "新航域已解锁，云海深处还有人在等这封信。",
+      "usage": "解锁新章节、巡航驶入新航域",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/vo_storm.mp3",
+      "kind": "audio",
+      "provider": "local_voice",
+      "prompt_summary": "前方雷暴气旋，注意双倍油耗！",
+      "usage": "进入含雷暴的航线",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/vo_upgrade.mp3",
+      "kind": "audio",
+      "provider": "local_voice",
+      "prompt_summary": "邮机改装完成，准备起飞！",
+      "usage": "工坊解锁或启用改装",
+      "license": "self-generated"
+    },
+    {
+      "path": "assets/vo_perfect.mp3",
+      "kind": "audio",
+      "provider": "local_voice",
+      "prompt_summary": "全星满贯！整座群岛都在为你亮灯！",
+      "usage": "首次取得三星、整章满星",
       "license": "self-generated"
     }
   ],
